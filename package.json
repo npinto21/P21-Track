@@ -1,0 +1,11 @@
+{
+  "name": "p21-track",
+  "version": "1.1.0",
+  "description": "Sync and analyse TomTom GPS watch activities (read only). Node + SQLite, no dependencies.",
+  "license": "MIT",
+  "author": "pinto21",
+  "homepage": "https://track.pinto21.online",
+  "main": "server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node --disable-warning=ExperimentalWarning server.js" }
+}

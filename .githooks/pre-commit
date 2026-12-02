@@ -1,0 +1,38 @@
+#!/bin/sh
+# p21 Track: impede commits com bases de dados, ficheiros do relógio, segredos ou ficheiros grandes.
+# p21 Track: blocks commits with databases, watch files, secrets or large files.
+# Ativar / enable:  git config core.hooksPath .githooks
+fail=0
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$files" ] && exit 0
+
+for f in $files; do
+  case "$f" in
+    .env.example) ;;
+    data/*|backups/*|*.db|*.db-*|*.sqlite|*.sqlite3|*.sqlite-*|*.sql|*.dump|\
+    *.ttbin|*.gpx|*.tcx|*.fit|*.kml|*.kmz|*.csv|\
+    .env|.env.*|*.pem|*.key|*.crt|*.p12|*.pfx|*.jks|*id_rsa*|*id_ed25519*|credentials*.json)
+      echo "✗ Bloqueado / blocked: $f"; fail=1 ;;
+  esac
+  if [ -f "$f" ]; then
+    size=$(wc -c < "$f" | tr -d ' ')
+    if [ "$size" -gt 2097152 ]; then echo "✗ Ficheiro grande (>2 MB) / large file: $f"; fail=1; fi
+    if head -c 16 "$f" 2>/dev/null | grep -q "SQLite format 3"; then echo "✗ Base de dados SQLite / SQLite database: $f"; fail=1; fi
+  fi
+done
+
+# Valores que parecem segredos nas linhas adicionadas / secret-looking values in added lines.
+if git diff --cached -U0 -- . ':(exclude).env.example' ':(exclude).githooks/*' \
+   | grep -E '^\+' \
+   | grep -nE '(APP_PASSWORD|MAP_API_KEY)[[:space:]]*[=:][[:space:]]*[^[:space:]$"{}]{4,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}' \
+   | grep -vE 'your-|a-tua-|secret npm start|segredo npm start'; then
+  echo "✗ Possível segredo nas alterações acima / possible secret in the changes above."; fail=1
+fi
+
+if [ $fail -ne 0 ]; then
+  echo
+  echo "Commit cancelado. Retira esses ficheiros com: git restore --staged <ficheiro>"
+  echo "Commit aborted. Unstage them with: git restore --staged <file>"
+  exit 1
+fi
+exit 0

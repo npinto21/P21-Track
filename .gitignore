@@ -1,0 +1,83 @@
+# p21 Track: nunca enviar dados pessoais, bases de dados nem segredos para o repositório.
+# p21 Track: never commit personal data, databases or secrets.
+
+# --- Dados da app / App data ---
+data/
+/data*/
+backups/
+*.db
+*.db-*
+*.db.*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.sql
+*.sql.gz
+*.dump
+
+# --- Ficheiros do relógio e exportações / Watch files and exports ---
+*.ttbin
+*.gpx
+*.tcx
+*.fit
+*.kml
+*.kmz
+*.csv
+
+# --- Segredos e configuração local / Secrets and local configuration ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+*.secret
+secrets/
+credentials*.json
+service-account*.json
+docker-compose.override.yml
+compose.override.yml
+
+# --- Cópias e arquivos / Backups and archives ---
+*.bak
+*.backup
+*.old
+*.orig
+*.swp
+*.tmp
+*~
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# --- Logs ---
+*.log
+logs/
+npm-debug.log*
+
+# --- Dependências / Dependencies ---
+node_modules/
+
+# --- Sistema e editores / OS and editors ---
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.code-workspace
+
+# --- Ferramentas locais / Local tools ---
+.claude/settings.local.json
+CLAUDE.local.md
+graphify-out/

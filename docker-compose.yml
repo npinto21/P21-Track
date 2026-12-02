@@ -1,0 +1,21 @@
+services:
+  p21-track:
+    build: .
+    image: p21-track:latest
+    container_name: p21-track
+    ports:
+      - "8080:8080"
+    environment:
+      # Values come from .env (see .env.example). Os valores vêm do ficheiro .env (ver .env.example).
+      # Maps: OpenStreetMap by default, no key needed. Mapas: OpenStreetMap por omissão, sem chave.
+      # {key} in MAP_TILE_URL is replaced by MAP_API_KEY. O {key} no MAP_TILE_URL é trocado pela MAP_API_KEY.
+      # MapTiler example / exemplo:
+      #   MAP_TILE_URL=https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key={key}
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      MAP_TILE_URL: ${MAP_TILE_URL:-}
+      MAP_TILE_URL_DARK: ${MAP_TILE_URL_DARK:-}
+      MAP_API_KEY: ${MAP_API_KEY:-}
+      MAP_ATTRIBUTION: ${MAP_ATTRIBUTION:-}
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

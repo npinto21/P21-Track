@@ -1,0 +1,18 @@
+# Só entram na imagem o package.json, o server.js e a pasta public (ver Dockerfile).
+.git
+.githooks
+.env
+.env.*
+data/
+backups/
+docs/
+node_modules/
+*.db
+*.db-*
+*.sqlite*
+*.ttbin
+*.gpx
+*.log
+*.pem
+*.key
+.DS_Store

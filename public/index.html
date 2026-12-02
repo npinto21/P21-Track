@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>p21 Track</title>
+<meta name="description" content="p21 Track — sync and analyse TomTom GPS watch activities. Read only.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2314161b'/%3E%3Cpath d='M7 21c4-1 5-9 9-9s4 6 9 4' fill='none' stroke='%23ff5a36' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="styles.css">
+<script>try { const v = localStorage.getItem('p21.theme'); if (v === 'light' || v === 'dark') document.documentElement.dataset.theme = v; } catch (e) {}</script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#dashboard" aria-label="p21 Track">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M7 21c4-1 5-9 9-9s4 6 9 4" fill="none" stroke="#ff5a36" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="16" r="2.4" fill="#ff5a36"/></svg>
+      <span><span class="p21">p21</span> Track</span>
+    </a>
+    <nav class="nav" aria-label="Menu">
+      <a href="#dashboard" data-view="dashboard" data-i18n="nav_dashboard">Painel</a>
+      <a href="#activities" data-view="activities" data-i18n="nav_activities">Atividades</a>
+      <a href="#settings" data-view="settings" data-i18n="nav_settings">Definições</a>
+      <a href="#credits" data-view="credits" data-i18n="nav_credits">Créditos</a>
+    </nav>
+    <div class="tools">
+      <label class="selwrap" id="profileWrap" hidden><span class="sr" data-i18n="profile_label">Relógio</span><select id="profileSel"></select></label>
+      <div class="seg tiny" role="group" aria-label="Language / Idioma"><button data-lang="pt" aria-pressed="true">PT</button><button data-lang="en" aria-pressed="false">EN</button></div>
+      <div class="seg tiny theme" role="group" id="themeSeg"><button data-theme-set="system" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button><button data-theme-set="light" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><button data-theme-set="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg></button></div>
+      <label class="btn icon" for="file" title="Import .ttbin"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V2M4 6l4-4 4 4M2 14h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="lbl" data-i18n="import">Importar .ttbin</span></label>
+      <input type="file" id="file" accept=".ttbin" multiple hidden>
+      <button class="pri" id="syncBtn"><i class="dot" id="devdot"></i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 6A6 6 0 0 0 3 4.5M2.5 10A6 6 0 0 0 13 11.5M3 1.5v3h3M13 14.5v-3h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="lbl" data-i18n="sync">Sincronizar relógio</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="view"><section class="band"><div class="wrap"><p class="mute">…</p></div></section></main>
+
+<div class="sheet" id="sheet" role="dialog" aria-live="polite" aria-labelledby="sheetT" hidden><div class="wrap">
+  <h3 id="sheetT">A sincronizar</h3>
+  <div class="prog"><i id="progbar"></i></div>
+  <ol id="synclog"></ol>
+  <div id="ident" class="ident" hidden>
+    <h4 data-i18n="ident_title">Identificar o relógio</h4>
+    <p data-i18n="ident_body"></p>
+    <div class="row"><button class="pri" id="identUsb" type="button" data-i18n="ident_usb">Ler número de série (USB)</button><button id="identSkip" type="button" data-i18n="ident_skip">Saltar</button></div>
+    <form id="identForm" class="row">
+      <label class="grow"><span data-i18n="ident_manual">Ou escreve o número de série</span><input id="serialIn" autocomplete="off" spellcheck="false" maxlength="32" placeholder="HD1373I01829"></label>
+      <button type="submit" data-i18n="ident_continue">Continuar</button>
+    </form>
+    <p class="err" id="identMsg" role="alert"></p>
+  </div>
+  <div class="row"><button id="sheetClose" data-i18n="sheet_close">Fechar</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="i18n.js"></script>
+<script src="core.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
